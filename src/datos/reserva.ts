@@ -12,9 +12,22 @@ export function agregarItem(lista: ItemReserva[], servicio: { codigo: string; no
         return [...lista, { codigo: servicio.codigo, nombre: servicio.nombre, precio: servicio.precio, cantidad: 1 }];
     }
 
+    return cambiarCantidad(lista, servicio.codigo, existe.cantidad + 1);
+}
+
+export const MAXIMO_POR_SERVICIO = 10;
+
+export function cambiarCantidad(lista: ItemReserva[], codigo: string, cantidad: number): ItemReserva[] {
+    if (cantidad < 1) {
+        return lista;
+    }
+    if (cantidad > MAXIMO_POR_SERVICIO) {
+        cantidad = MAXIMO_POR_SERVICIO;
+    }
+
     return lista.map(item => {
-        if (item.codigo === servicio.codigo) {
-            return { ...item, cantidad: item.cantidad + 1 };
+        if (item.codigo === codigo) {
+            return { ...item, cantidad: cantidad };
         }
         return item;
     });
@@ -57,5 +70,10 @@ export function leerReserva(): ItemReserva[] {
         return [];
     }
 
-    return JSON.parse(texto);
+    try {
+        const lista = JSON.parse(texto);
+        return Array.isArray(lista) ? lista : [];
+    } catch {
+        return [];
+    }
 }

@@ -64,3 +64,33 @@ export function tarjetaVencida(fecha: string, hoy: Date): boolean {
     }
     return false;
 }
+
+export type Errores = { [campo: string]: string };
+
+export function hayErrores(errores: Errores): boolean {
+    return Object.keys(errores).length > 0;
+}
+
+export function soloLetras(texto: string): boolean {
+    return /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü' ]+$/.test(texto.trim());
+}
+
+const DOMINIOS = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "duocuc.cl"];
+
+export function sugerenciasCorreo(texto: string): string[] {
+    const limpio = texto.trim();
+
+    if (limpio === "") {
+        return [];
+    }
+
+    const arroba = limpio.indexOf("@");
+    const usuario = arroba === -1 ? limpio : limpio.substring(0, arroba);
+    const dominio = arroba === -1 ? "" : limpio.substring(arroba + 1);
+
+    if (usuario === "") {
+        return [];
+    }
+
+    return DOMINIOS.filter(d => d.startsWith(dominio)).map(d => usuario + "@" + d);
+}

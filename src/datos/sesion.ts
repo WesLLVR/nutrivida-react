@@ -57,9 +57,15 @@ export function leerSesion(): Sesion | null {
         return null;
     }
 
-    const sesion: Sesion = JSON.parse(texto);
+    let sesion: Sesion;
+    try {
+        sesion = JSON.parse(texto);
+    } catch {
+        borrarSesion();
+        return null;
+    }
 
-    if (tokenExpirado(sesion.token)) {
+    if (sesion === null || typeof sesion.token !== "string" || tokenExpirado(sesion.token)) {
         borrarSesion();
         return null;
     }

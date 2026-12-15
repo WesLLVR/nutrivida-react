@@ -30,3 +30,52 @@ export function fechaDeHoy(): string {
     const dia = String(hoy.getDate()).padStart(2, "0");
     return hoy.getFullYear() + "-" + mes + "-" + dia;
 }
+
+const DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+const ORDEN = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
+
+function sinTildes(texto: string): string {
+    return texto.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+export function atiendeEseDia(diasAtencion: string, fecha: string): boolean {
+    const texto = sinTildes(diasAtencion);
+    const dia = DIAS[new Date(fecha + "T00:00").getDay()];
+
+    const rango = texto.match(/([a-z]+) a ([a-z]+)/);
+    if (rango !== null && ORDEN.includes(rango[1]) && ORDEN.includes(rango[2])) {
+        const posicion = ORDEN.indexOf(dia);
+        return posicion >= ORDEN.indexOf(rango[1]) && posicion <= ORDEN.indexOf(rango[2]);
+    }
+
+    const nombraAlgunDia = ORDEN.some(d => texto.includes(d));
+    if (!nombraAlgunDia) {
+        return true;
+    }
+
+    return texto.includes(dia);
+}
+
+export function sumarDias(fecha: string, dias: number): string {
+    const nueva = new Date(fecha + "T00:00");
+    nueva.setDate(nueva.getDate() + dias);
+    const mes = String(nueva.getMonth() + 1).padStart(2, "0");
+    const dia = String(nueva.getDate()).padStart(2, "0");
+    return nueva.getFullYear() + "-" + mes + "-" + dia;
+}
+
+export function fechaMaxima(): string {
+    return sumarDias(fechaDeHoy(), 90);
+}
+
+export function horasQueNoPasaron(horas: string[], fecha: string, ahora: Date): string[] {
+    if (fecha !== fechaDeHoy()) {
+        return horas;
+    }
+    return horas.filter(h => Number(h.substring(0, 2)) > ahora.getHours());
+}
+
+export function nombraDias(diasAtencion: string): boolean {
+    const texto = sinTildes(diasAtencion);
+    return ORDEN.some(d => texto.includes(d));
+}

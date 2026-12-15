@@ -9,7 +9,7 @@ interface CardProps {
 
 function CardPublicacion({ id, titulo, resumen, imagen }: CardProps) {
     return (
-        <div className="card h-100">
+        <article className="card h-100">
             <img
                 src={imagen}
                 className="card-img-top"
@@ -18,9 +18,9 @@ function CardPublicacion({ id, titulo, resumen, imagen }: CardProps) {
             />
 
             <div className="card-body">
-                <h5 className="card-title">
+                <h3 className="h5 card-title">
                     {titulo}
-                </h5>
+                </h3>
 
                 <p className="card-text">
                     {resumen}
@@ -32,7 +32,7 @@ function CardPublicacion({ id, titulo, resumen, imagen }: CardProps) {
                     color="outline-success"
                 />
             </div>
-        </div>
+        </article>
     );
 }
 

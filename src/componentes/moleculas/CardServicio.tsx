@@ -13,7 +13,7 @@ interface CardProps {
 
 function CardServicio({ codigo, nombre, duracion, precio, imagen, alAgregar }: CardProps) {
     return (
-        <div className="card h-100">
+        <article className="card h-100">
             <img
                 src={imagen}
                 className="card-img-top"
@@ -22,9 +22,9 @@ function CardServicio({ codigo, nombre, duracion, precio, imagen, alAgregar }: C
             />
 
             <div className="card-body d-flex flex-column">
-                <h5 className="card-title">
+                <h3 className="h5 card-title">
                     {nombre}
-                </h5>
+                </h3>
 
                 <p className="card-text">
                     {duracion}
@@ -48,7 +48,7 @@ function CardServicio({ codigo, nombre, duracion, precio, imagen, alAgregar }: C
                     />
                 </div>
             </div>
-        </div>
+        </article>
     );
 }
 

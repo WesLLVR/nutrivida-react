@@ -30,6 +30,7 @@ export async function peticion<T>(ruta: string, metodo: string = "GET", datos?: 
     if (!respuesta.ok) {
         if (respuesta.status === 401 && sesion !== null) {
             borrarSesion();
+            window.dispatchEvent(new Event("sesion-vencida"));
         }
         throw new Error(json.mensaje ? json.mensaje : "Ocurrió un error en el servidor");
     }

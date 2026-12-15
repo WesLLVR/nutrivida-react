@@ -46,3 +46,7 @@ export function reprogramarCita(id: number, fecha: string, hora: string): Promis
 export function eliminarCita(id: number): Promise<null> {
     return peticion<null>("/citas/" + id, "DELETE");
 }
+
+export function listarHorasOcupadas(nutricionistaId: number, fecha: string): Promise<string[]> {
+    return peticion<string[]>("/citas/horas-ocupadas?nutricionistaId=" + nutricionistaId + "&fecha=" + fecha);
+}
