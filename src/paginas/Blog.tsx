@@ -5,11 +5,11 @@ function Blog() {
     const publicaciones = listarPublicaciones();
 
     return (
-        <div className="container mt-4">
+        <div className="container">
 
             <h1>Consejos</h1>
 
-            <div className="row g-3">
+            <section className="row g-3">
                 {publicaciones.map(p => (
                     <div className="col-12 col-md-6" key={p.id}>
                         <CardPublicacion
@@ -20,7 +20,7 @@ function Blog() {
                         />
                     </div>
                 ))}
-            </div>
+            </section>
 
         </div>
     );

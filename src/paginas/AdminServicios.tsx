@@ -1,22 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TablaServicios from "../componentes/organismos/TablaServicios";
 import FormularioServicio from "../componentes/organismos/FormularioServicio";
 import Boton from "../componentes/atomos/Boton";
 import BotonEnlace from "../componentes/atomos/BotonEnlace";
-import {
-    listarServicios,
-    buscarServicio,
-    crearServicio,
-    actualizarServicio,
-    eliminarServicio
-} from "../datos/servicios";
+import MensajeError from "../componentes/atomos/MensajeError";
+import { actualizarServicio, crearServicio, eliminarServicio, listarServicios } from "../api/catalogo";
+import type { DatosServicio } from "../api/catalogo";
 import type { Servicio } from "../datos/servicios";
 
 function AdminServicios() {
-    const [servicios, setServicios] = useState(listarServicios());
-
+    const [servicios, setServicios] = useState<Servicio[]>([]);
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [servicioEditar, setServicioEditar] = useState<Servicio | null>(null);
+    const [error, setError] = useState("");
+    const [recargar, setRecargar] = useState(0);
+
+    useEffect(() => {
+        listarServicios().then(lista => setServicios(lista)).catch(err => setError(err.message));
+    }, [recargar]);
 
     const nuevo = () => {
         setServicioEditar(null);
@@ -24,7 +25,7 @@ function AdminServicios() {
     };
 
     const editar = (codigo: string) => {
-        const servicio = buscarServicio(codigo);
+        const servicio = servicios.find(s => s.codigo === codigo);
 
         if (servicio !== undefined) {
             setServicioEditar(servicio);
@@ -32,28 +33,38 @@ function AdminServicios() {
         }
     };
 
-    const guardar = (servicio: Servicio, esNuevo: boolean) => {
-        if (esNuevo) {
-            crearServicio(servicio);
-            alert("Servicio creado correctamente");
-        } else {
-            actualizarServicio(servicio.codigo, servicio);
-            alert("Servicio actualizado correctamente");
+    const guardar = async (datos: DatosServicio) => {
+        try {
+            if (servicioEditar === null) {
+                await crearServicio(datos);
+                alert("Servicio creado correctamente");
+            } else {
+                await actualizarServicio(servicioEditar.id, datos);
+                alert("Servicio actualizado correctamente");
+            }
+            setError("");
+            setMostrarFormulario(false);
+            setRecargar(recargar + 1);
+        } catch (err) {
+            setError((err as Error).message);
         }
-
-        setServicios(listarServicios());
-        setMostrarFormulario(false);
     };
 
-    const eliminar = (codigo: string) => {
-        if (confirm("¿Seguro que desea eliminar el servicio " + codigo + "?")) {
-            eliminarServicio(codigo);
-            setServicios(listarServicios());
+    const eliminar = async (codigo: string) => {
+        const servicio = servicios.find(s => s.codigo === codigo);
+
+        if (servicio !== undefined && confirm("¿Seguro que desea eliminar el servicio " + codigo + "?")) {
+            try {
+                await eliminarServicio(servicio.id);
+                setRecargar(recargar + 1);
+            } catch (err) {
+                setError((err as Error).message);
+            }
         }
     };
 
     return (
-        <div className="container mt-4">
+        <div className="container">
 
             <h1>Servicios</h1>
 
@@ -62,7 +73,9 @@ function AdminServicios() {
                 <BotonEnlace ruta="/admin" texto="Volver al panel" color="secondary" />
             </div>
 
-            <div className="row">
+            <MensajeError mensaje={error} />
+
+            <div className="row g-4">
                 <div className={mostrarFormulario ? "col-12 col-lg-7" : "col-12"}>
                     <TablaServicios servicios={servicios} alEditar={editar} alEliminar={eliminar} />
                 </div>

@@ -4,6 +4,7 @@ function Admin() {
     const secciones = [
         { titulo: "Servicios", texto: "Crear, editar y eliminar servicios del catálogo.", ruta: "/admin/servicios" },
         { titulo: "Usuarios", texto: "Crear, editar, desactivar usuarios y asignar roles.", ruta: "/admin/usuarios" },
+        { titulo: "Nutricionistas", texto: "Registrar la especialidad, el horario y el correo de cada nutricionista.", ruta: "/admin/nutricionistas" },
         { titulo: "Citas", texto: "Ver todas las citas y confirmarlas o cancelarlas.", ruta: "/admin/citas" },
         { titulo: "Mensajes", texto: "Leer los mensajes del formulario de contacto.", ruta: "/admin/mensajes" },
         { titulo: "Ventas", texto: "Revisar las boletas y anular ventas.", ruta: "/admin/ventas" }

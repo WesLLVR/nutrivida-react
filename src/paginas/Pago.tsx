@@ -31,6 +31,7 @@ function Pago({ items, alFinalizar }: PagoProps) {
     const pagar = async (datos: DatosPago) => {
         try {
             const boleta = await comprar(datos, items.map(item => ({ codigo: item.codigo, cantidad: item.cantidad })));
+            setError("");
             alFinalizar(boleta);
             navegar("/boleta");
         } catch (err) {
@@ -45,17 +46,16 @@ function Pago({ items, alFinalizar }: PagoProps) {
 
             <p className="alert alert-info">Pago simulado: no se realiza ningún cobro real.</p>
 
-            <MensajeError mensaje={error} />
-
             <div className="row g-3">
 
-                <div className="col-12 col-lg-8">
+                <section className="col-12 col-lg-8">
                     <div className="card p-3">
                         <FormularioPago alPagar={pagar} />
+                        <MensajeError mensaje={error} />
                     </div>
-                </div>
+                </section>
 
-                <div className="col-12 col-lg-4">
+                <aside className="col-12 col-lg-4">
                     <div className="card p-3">
                         <h2 className="h5">Resumen</h2>
 
@@ -69,7 +69,7 @@ function Pago({ items, alFinalizar }: PagoProps) {
 
                         <p className="h5 mb-0">Total: {formatearPrecio(calcularTotal(items))}</p>
                     </div>
-                </div>
+                </aside>
 
             </div>
 

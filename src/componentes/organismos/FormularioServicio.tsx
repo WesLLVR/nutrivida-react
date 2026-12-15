@@ -1,13 +1,15 @@
 import { useState } from "react";
 import CampoFormulario from "../moleculas/CampoFormulario";
 import CampoSelect from "../moleculas/CampoSelect";
-import MensajeError from "../atomos/MensajeError";
-import { buscarServicio, imagenPorTipo, tiposServicio } from "../../datos/servicios";
+import { hayErrores } from "../../validaciones/validaciones";
+import type { Errores } from "../../validaciones/validaciones";
+import { imagenPorTipo, tiposServicio } from "../../datos/servicios";
 import type { Servicio } from "../../datos/servicios";
+import type { DatosServicio } from "../../api/catalogo";
 
 interface FormularioServicioProps {
     servicioEditar: Servicio | null;
-    alGuardar: (servicio: Servicio, esNuevo: boolean) => void;
+    alGuardar: (datos: DatosServicio) => Promise<void>;
     alCancelar: () => void;
 }
 
@@ -16,66 +18,69 @@ function FormularioServicio({ servicioEditar, alGuardar, alCancelar }: Formulari
 
     const [codigo, setCodigo] = useState(servicioEditar ? servicioEditar.codigo : "");
     const [nombre, setNombre] = useState(servicioEditar ? servicioEditar.nombre : "");
-    const [tipo, setTipo] = useState(servicioEditar ? servicioEditar.tipo : "");
+    const [tipo, setTipo] = useState(servicioEditar ? servicioEditar.tipo.nombre : "");
     const [duracion, setDuracion] = useState(servicioEditar ? servicioEditar.duracion : "");
     const [modalidad, setModalidad] = useState(servicioEditar ? servicioEditar.modalidad : "");
     const [precio, setPrecio] = useState(servicioEditar ? String(servicioEditar.precio) : "");
     const [descripcion, setDescripcion] = useState(servicioEditar ? servicioEditar.descripcion : "");
-    const [error, setError] = useState("");
+    const [errores, setErrores] = useState<Errores>({});
+    const [enviando, setEnviando] = useState(false);
 
-    const manejarEnvio = (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const validar = (): Errores => {
+        const nuevos: Errores = {};
 
         if (codigo.trim() === "") {
-            setError("El código es obligatorio");
-            return;
-        }
-        if (!/^[A-Za-z]{2,3}[0-9]{3}$/.test(codigo.trim())) {
-            setError("El código debe tener 2 o 3 letras y 3 números. Ejemplo: CN001");
-            return;
-        }
-        if (esNuevo && buscarServicio(codigo.trim().toUpperCase()) !== undefined) {
-            setError("Ya existe un servicio con ese código");
-            return;
+            nuevos.codigo = "El código es obligatorio";
+        } else if (!/^[A-Za-z]{2,3}[0-9]{3}$/.test(codigo.trim())) {
+            nuevos.codigo = "El código debe tener 2 o 3 letras y 3 números. Ejemplo: CN001";
         }
         if (nombre.trim() === "") {
-            setError("El nombre es obligatorio");
-            return;
+            nuevos.nombre = "El nombre es obligatorio";
         }
         if (tipo === "") {
-            setError("Seleccione el tipo de servicio");
-            return;
+            nuevos.tipo = "Seleccione el tipo de servicio";
         }
         if (duracion.trim() === "") {
-            setError("La duración es obligatoria");
-            return;
+            nuevos.duracion = "La duración es obligatoria";
         }
         if (modalidad === "") {
-            setError("Seleccione la modalidad");
-            return;
+            nuevos.modalidad = "Seleccione la modalidad";
         }
         if (precio.trim() === "" || isNaN(Number(precio)) || Number(precio) <= 0) {
-            setError("El precio debe ser un número mayor que cero");
-            return;
+            nuevos.precio = "El precio debe ser un número mayor que cero";
+        } else if (!Number.isInteger(Number(precio))) {
+            nuevos.precio = "El precio debe ser un número entero, sin decimales";
         }
         if (descripcion.trim() === "") {
-            setError("La descripción es obligatoria");
+            nuevos.descripcion = "La descripción es obligatoria";
+        }
+
+        return nuevos;
+    };
+
+    const manejarEnvio = async (e: React.SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        const nuevos = validar();
+        setErrores(nuevos);
+
+        if (hayErrores(nuevos)) {
             return;
         }
 
-        setError("");
-
-        alGuardar({
+        setEnviando(true);
+        await alGuardar({
             codigo: codigo.trim().toUpperCase(),
             nombre: nombre.trim(),
-            tipo: tipo,
+            tipo: { nombre: tipo },
             duracion: duracion.trim(),
             modalidad: modalidad,
             precio: Number(precio),
             descripcion: descripcion.trim(),
-            imagen: imagenPorTipo(tipo),
+            imagen: servicioEditar && servicioEditar.imagen ? servicioEditar.imagen : imagenPorTipo(tipo),
             destacado: servicioEditar ? servicioEditar.destacado : false
-        }, esNuevo);
+        });
+        setEnviando(false);
     };
 
     return (
@@ -83,22 +88,21 @@ function FormularioServicio({ servicioEditar, alGuardar, alCancelar }: Formulari
             <h2 className="h5">{esNuevo ? "Nuevo servicio" : "Editar servicio"}</h2>
 
             {esNuevo ? (
-                <CampoFormulario etiqueta="Código" tipo="text" nombre="codigo" valor={codigo} alCambiar={setCodigo} />
+                <CampoFormulario etiqueta="Código" tipo="text" nombre="codigo" valor={codigo} alCambiar={setCodigo} ejemplo="Ej: CN006" maximo={6} error={errores.codigo} />
             ) : (
                 <p>Código: <strong>{codigo}</strong></p>
             )}
 
-            <CampoFormulario etiqueta="Nombre" tipo="text" nombre="nombre" valor={nombre} alCambiar={setNombre} />
-            <CampoSelect etiqueta="Tipo" nombre="tipo" valor={tipo} opciones={tiposServicio} alCambiar={setTipo} />
-            <CampoFormulario etiqueta="Duración" tipo="text" nombre="duracion" valor={duracion} alCambiar={setDuracion} />
-            <CampoSelect etiqueta="Modalidad" nombre="modalidad" valor={modalidad} opciones={["Presencial", "Grupal", "Online"]} alCambiar={setModalidad} />
-            <CampoFormulario etiqueta="Precio" tipo="number" nombre="precio" valor={precio} alCambiar={setPrecio} />
-            <CampoFormulario etiqueta="Descripción" tipo="text" nombre="descripcion" valor={descripcion} alCambiar={setDescripcion} />
+            <CampoFormulario etiqueta="Nombre" tipo="text" nombre="nombre" valor={nombre} alCambiar={setNombre} maximo={100} error={errores.nombre} />
+            <CampoSelect etiqueta="Tipo" nombre="tipo" valor={tipo} opciones={tiposServicio} alCambiar={setTipo} error={errores.tipo} />
+            <CampoFormulario etiqueta="Duración" tipo="text" nombre="duracion" valor={duracion} alCambiar={setDuracion} maximo={50} error={errores.duracion}
+                sugerencias={["30 minutos", "45 minutos", "60 minutos", "90 minutos", "1 mes", "3 meses"]} />
+            <CampoSelect etiqueta="Modalidad" nombre="modalidad" valor={modalidad} opciones={["Presencial", "Grupal", "Online"]} alCambiar={setModalidad} error={errores.modalidad} />
+            <CampoFormulario etiqueta="Precio" tipo="number" nombre="precio" valor={precio} alCambiar={setPrecio} ejemplo="Ej: 25000" ayuda="En pesos chilenos, sin puntos" error={errores.precio} />
+            <CampoFormulario etiqueta="Descripción" tipo="text" nombre="descripcion" valor={descripcion} alCambiar={setDescripcion} maximo={500} error={errores.descripcion} />
 
-            <MensajeError mensaje={error} />
-
-            <button type="submit" className="btn btn-success me-2">
-                Guardar
+            <button type="submit" className="btn btn-success me-2" disabled={enviando}>
+                {enviando ? "Guardando..." : "Guardar"}
             </button>
 
             <button type="button" className="btn btn-secondary" onClick={alCancelar}>

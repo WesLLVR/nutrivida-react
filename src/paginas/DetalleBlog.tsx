@@ -9,7 +9,7 @@ function DetalleBlog() {
 
     if (publicacion === undefined) {
         return (
-            <div className="container mt-4">
+            <div className="container">
                 <p>No encontramos esa publicación.</p>
                 <BotonEnlace ruta="/blog" texto="Volver" color="secondary" />
             </div>
@@ -17,16 +17,16 @@ function DetalleBlog() {
     }
 
     return (
-        <div className="container mt-4">
-            <div className="row">
-                <div className="col-12 col-lg-8">
+        <div className="container">
+            <div className="row justify-content-center">
+                <article className="col-12 col-lg-8">
                     <h1 className="h3">{publicacion.titulo}</h1>
                     <p className="text-muted">{publicacion.fecha} - {publicacion.autor}</p>
-                    <img src={publicacion.imagen} className="img-fluid rounded mb-3" alt={publicacion.titulo} />
+                    <img src={publicacion.imagen} className="img-detalle rounded mb-3" alt={publicacion.titulo} />
                     <p>{publicacion.texto}</p>
 
                     <BotonEnlace ruta="/blog" texto="Volver a Consejos" color="secondary" />
-                </div>
+                </article>
             </div>
         </div>
     );

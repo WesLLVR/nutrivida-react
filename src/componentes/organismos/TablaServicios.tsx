@@ -10,7 +10,7 @@ interface TablaProps {
 function TablaServicios({ servicios, alEditar, alEliminar }: TablaProps) {
     return (
         <div className="table-responsive">
-            <table className="table table-bordered">
+            <table className="table table-bordered align-middle">
                 <thead>
                     <tr>
                         <th>Código</th>
@@ -26,7 +26,7 @@ function TablaServicios({ servicios, alEditar, alEliminar }: TablaProps) {
                             key={servicio.codigo}
                             codigo={servicio.codigo}
                             nombre={servicio.nombre}
-                            tipo={servicio.tipo}
+                            tipo={servicio.tipo.nombre}
                             precio={servicio.precio}
                             alEditar={alEditar}
                             alEliminar={alEliminar}

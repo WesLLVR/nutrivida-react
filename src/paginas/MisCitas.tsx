@@ -56,22 +56,22 @@ function MisCitas() {
 
             <h1>Mis citas</h1>
 
-            <MensajeError mensaje={error} />
-
             <div className="row g-4">
-                <div className="col-12 col-lg-4">
+                <section className="col-12 col-lg-4">
                     <div className="card p-3">
+                        <MensajeError mensaje={error} />
                         <FormularioCita
-                            key={citaReprogramar ? citaReprogramar.id : "nueva"}
+                            key={(citaReprogramar ? citaReprogramar.id : "nueva") + "-" + recargar}
                             nutricionistas={nutricionistas}
                             citaReprogramar={citaReprogramar}
                             alEnviar={enviar}
                             alCancelar={() => setCitaReprogramar(null)}
                         />
                     </div>
-                </div>
+                </section>
 
-                <div className="col-12 col-lg-8">
+                <section className="col-12 col-lg-8">
+                    <h2 className="h5">Historial de citas</h2>
                     <TablaCitas
                         citas={citas}
                         mostrarPaciente={false}
@@ -79,7 +79,7 @@ function MisCitas() {
                         alCancelar={cancelar}
                         alReprogramar={setCitaReprogramar}
                     />
-                </div>
+                </section>
             </div>
 
         </div>

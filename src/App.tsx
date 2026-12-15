@@ -29,7 +29,8 @@ import AdminUsuarios from './paginas/AdminUsuarios'
 import AdminCitas from './paginas/AdminCitas'
 import AdminMensajes from './paginas/AdminMensajes'
 import AdminVentas from './paginas/AdminVentas'
-import { agregarItem, quitarItem, contarItems, guardarReserva, leerReserva } from './datos/reserva'
+import AdminNutricionistas from './paginas/AdminNutricionistas'
+import { agregarItem, quitarItem, cambiarCantidad, contarItems, guardarReserva, leerReserva, MAXIMO_POR_SERVICIO } from './datos/reserva'
 import type { ItemReserva } from './datos/reserva'
 import type { Boleta as DatosBoleta } from './datos/boletas'
 import type { Servicio } from './datos/servicios'
@@ -48,6 +49,8 @@ function App() {
   const [boleta, setBoleta] = useState<DatosBoleta | null>(null)
 
   const [usuario, setUsuario] = useState<Sesion | null>(leerSesion)
+
+  const [sesionVencida, setSesionVencida] = useState(false)
 
   const navegar = useNavigate()
 
@@ -80,9 +83,34 @@ function App() {
     return () => clearInterval(intervalo)
   }, [])
 
+  useEffect(() => {
+    const avisarVencida = () => {
+      setUsuario(null)
+      setSesionVencida(true)
+    }
+
+    window.addEventListener("sesion-vencida", avisarVencida)
+    return () => window.removeEventListener("sesion-vencida", avisarVencida)
+  }, [])
+
   const agregarAReserva = (servicio: Servicio) => {
+    if (usuario !== null && usuario.rol !== "PACIENTE") {
+      alert("Solo los pacientes pueden reservar servicios")
+      return
+    }
+
+    const existente = reserva.find(item => item.codigo === servicio.codigo)
+    if (existente !== undefined && existente.cantidad >= MAXIMO_POR_SERVICIO) {
+      alert("Ya tienes el máximo de " + MAXIMO_POR_SERVICIO + " unidades de este servicio")
+      return
+    }
+
     setReserva(agregarItem(reserva, servicio))
     alert("Servicio agregado a tu reserva")
+  }
+
+  const cambiarCantidadReserva = (codigo: string, cantidad: number) => {
+    setReserva(cambiarCantidad(reserva, codigo, cantidad))
   }
 
   const quitarDeReserva = (codigo: string) => {
@@ -101,6 +129,7 @@ function App() {
   const iniciarSesion = (sesion: Sesion) => {
     guardarSesion(sesion)
     setUsuario(sesion)
+    setSesionVencida(false)
   }
 
   const cerrarSesion = () => {
@@ -122,13 +151,13 @@ function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:id" element={<DetalleBlog />} />
           <Route path="/contacto" element={<Contacto />} />
-          <Route path="/login" element={<Login alIniciar={iniciarSesion} />} />
-          <Route path="/registro" element={<Registro />} />
+          <Route path="/login" element={<Login alIniciar={iniciarSesion} sesionVencida={sesionVencida} />} />
+          <Route path="/registro" element={<Registro alIniciar={iniciarSesion} />} />
           <Route path="/sin-permiso" element={<SinPermiso />} />
           <Route path="*" element={<NoEncontrada />} />
           <Route
             path="/reserva"
-            element={<Reserva items={reserva} alQuitar={quitarDeReserva} alVaciar={vaciarReserva} />}
+            element={<Reserva items={reserva} alQuitar={quitarDeReserva} alCambiarCantidad={cambiarCantidadReserva} alVaciar={vaciarReserva} />}
           />
 
           <Route path="/perfil" element={<RutaProtegida usuario={usuario} roles={TODOS}><Perfil /></RutaProtegida>} />
@@ -147,6 +176,7 @@ function App() {
           <Route path="/admin/citas" element={<RutaProtegida usuario={usuario} roles={ADMIN}><AdminCitas /></RutaProtegida>} />
           <Route path="/admin/mensajes" element={<RutaProtegida usuario={usuario} roles={ADMIN}><AdminMensajes /></RutaProtegida>} />
           <Route path="/admin/ventas" element={<RutaProtegida usuario={usuario} roles={ADMIN}><AdminVentas /></RutaProtegida>} />
+          <Route path="/admin/nutricionistas" element={<RutaProtegida usuario={usuario} roles={ADMIN}><AdminNutricionistas /></RutaProtegida>} />
         </Routes>
       </main>
 

@@ -1,13 +1,20 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { listarNutricionistas } from "../api/catalogo";
+import type { Nutricionista } from "../api/catalogo";
+
 function Nosotros() {
-    const nutricionistas = [
-        { nombre: "Nut. Carolina Fuentes", area: "Obesidad y síndrome metabólico" },
-        { nombre: "Nut. Rodrigo Sepúlveda", area: "Nutrición deportiva" },
-        { nombre: "Nut. Daniela Morales", area: "Alimentación vegetariana y vegana" },
-        { nombre: "Nut. Felipe Araya", area: "Nutrición pediátrica y familiar" }
-    ];
+    const [nutricionistas, setNutricionistas] = useState<Nutricionista[]>([]);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        listarNutricionistas()
+            .then(lista => setNutricionistas(lista))
+            .catch(() => setError("No se pudo cargar el equipo de nutricionistas."));
+    }, []);
 
     return (
-        <div className="container mt-4">
+        <div className="container">
 
             <h1>Nosotros</h1>
 
@@ -16,27 +23,34 @@ function Nosotros() {
                 alrededor de sesenta pacientes por semana.
             </p>
 
-            <h2 className="h4 mt-4">Nuestros nutricionistas</h2>
+            <div className="row g-4">
+                <section className="col-12 col-lg-6">
+                    <h2 className="h4">Nuestros nutricionistas</h2>
 
-            <ul className="list-group mb-4">
-                {nutricionistas.map(n => (
-                    <li className="list-group-item" key={n.nombre}>
-                        <strong>{n.nombre}</strong> - {n.area}
-                    </li>
-                ))}
-            </ul>
+                    {error !== "" && <p className="text-muted">{error}</p>}
 
-            <h2 className="h4">Video de la clínica</h2>
+                    <ul className="list-group">
+                        {nutricionistas.map(n => (
+                            <li className="list-group-item" key={n.id}>
+                                <strong>Nut. {n.nombre}</strong> - {n.especialidad}
+                                <br />
+                                <small className="text-muted">{n.diasAtencion}, {n.horario}</small>
+                            </li>
+                        ))}
+                    </ul>
 
-            <div className="row">
-                <div className="col-12 col-md-8 col-lg-6">
-                    <video className="w-100" controls poster="/video/portada-video.jpg">
+                    <Link to="/mis-citas" className="btn btn-warning mt-3">Agendar una cita</Link>
+                </section>
+
+                <section className="col-12 col-lg-6">
+                    <h2 className="h4">Video de la clínica</h2>
+                    <video className="w-100 rounded" controls poster="/video/portada-video.jpg">
                         <source src="/video/nutrivida-presentacion.mp4" type="video/mp4" />
                     </video>
-                </div>
+                </section>
             </div>
 
-            <p className="text-muted small mt-3">
+            <p className="text-muted small mt-3 mb-0">
                 Sitio desarrollado por Lucas Valderrama, Bastián González y Pedro Cid.
             </p>
 

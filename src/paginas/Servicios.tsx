@@ -1,20 +1,33 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Buscador from "../componentes/moleculas/Buscador";
 import ListaServicios from "../componentes/organismos/ListaServicios";
-import { listarServicios, filtrarServicios, tiposServicio } from "../datos/servicios";
+import MensajeError from "../componentes/atomos/MensajeError";
+import { listarServicios } from "../api/catalogo";
+import { filtrarServicios, tiposServicio } from "../datos/servicios";
+import type { Servicio } from "../datos/servicios";
 
 interface ServiciosProps {
-    alAgregar: (codigo: string) => void;
+    alAgregar: (servicio: Servicio) => void;
 }
 
 function Servicios({ alAgregar }: ServiciosProps) {
+    const [servicios, setServicios] = useState<Servicio[]>([]);
     const [texto, setTexto] = useState("");
     const [tipo, setTipo] = useState("");
+    const [error, setError] = useState("");
+    const [cargando, setCargando] = useState(true);
 
-    const serviciosFiltrados = filtrarServicios(listarServicios(), texto, tipo);
+    useEffect(() => {
+        listarServicios()
+            .then(lista => setServicios(lista))
+            .catch(err => setError(err.message))
+            .finally(() => setCargando(false));
+    }, []);
+
+    const serviciosFiltrados = filtrarServicios(servicios, texto, tipo);
 
     return (
-        <div className="container mt-4">
+        <div className="container">
 
             <h1>Servicios</h1>
 
@@ -26,7 +39,15 @@ function Servicios({ alAgregar }: ServiciosProps) {
                 alCambiarTipo={setTipo}
             />
 
-            <ListaServicios servicios={serviciosFiltrados} alAgregar={alAgregar} />
+            <MensajeError mensaje={error} />
+
+            <section>
+                {cargando ? (
+                    <p>Cargando servicios...</p>
+                ) : (
+                    <ListaServicios servicios={serviciosFiltrados} alAgregar={alAgregar} />
+                )}
+            </section>
 
         </div>
     );

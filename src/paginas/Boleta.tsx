@@ -11,8 +11,10 @@ function Boleta({ boleta }: BoletaProps) {
         return (
             <div className="container">
                 <h1>Boleta</h1>
-                <p>Todavía no has realizado ninguna compra.</p>
-                <BotonEnlace ruta="/servicios" texto="Ver servicios" color="success" />
+                <p>No hay una boleta para mostrar en este momento.</p>
+                <p>Si ya pagaste, tu compra quedó guardada. Puedes revisarla en Mi progreso.</p>
+                <BotonEnlace ruta="/mi-progreso" texto="Ir a Mi progreso" color="success" />
+                <BotonEnlace ruta="/servicios" texto="Ver servicios" color="outline-success" />
             </div>
         );
     }

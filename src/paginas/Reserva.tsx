@@ -8,10 +8,11 @@ import { formatearPrecio } from "../datos/servicios";
 interface ReservaProps {
     items: ItemReserva[];
     alQuitar: (codigo: string) => void;
+    alCambiarCantidad: (codigo: string, cantidad: number) => void;
     alVaciar: () => void;
 }
 
-function Reserva({ items, alQuitar, alVaciar }: ReservaProps) {
+function Reserva({ items, alQuitar, alCambiarCantidad, alVaciar }: ReservaProps) {
     if (items.length === 0) {
         return (
             <div className="container">
@@ -26,13 +27,21 @@ function Reserva({ items, alQuitar, alVaciar }: ReservaProps) {
         <div className="container">
             <h1>Mi reserva</h1>
 
-            <TablaReserva items={items} alQuitar={alQuitar} />
+            <TablaReserva items={items} alQuitar={alQuitar} alCambiarCantidad={alCambiarCantidad} />
 
             <p className="h5">Total: {formatearPrecio(calcularTotal(items))}</p>
-            <p className="text-muted small">Para pagar debes iniciar sesión como paciente.</p>
+            <p className="text-muted small">Máximo 10 unidades por servicio. Para pagar debes iniciar sesión como paciente.</p>
 
             <BotonEnlace ruta="/pago" texto="Ir a pagar" color="success" />
-            <Boton texto="Vaciar" color="secondary" alHacerClick={alVaciar} />
+            <Boton
+                texto="Vaciar"
+                color="secondary"
+                alHacerClick={() => {
+                    if (confirm("¿Seguro que deseas vaciar tu reserva?")) {
+                        alVaciar();
+                    }
+                }}
+            />
         </div>
     );
 }

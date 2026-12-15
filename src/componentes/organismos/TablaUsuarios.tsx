@@ -1,39 +1,46 @@
 import Boton from "../atomos/Boton";
-import type { Usuario } from "../../datos/usuarios";
+import Etiqueta from "../atomos/Etiqueta";
+import type { Usuario } from "../../api/usuarios";
 
 interface TablaProps {
     usuarios: Usuario[];
-    alCambiarEstado: (run: string) => void;
+    alEditar: (usuario: Usuario) => void;
+    alCambiarEstado: (id: number) => void;
+    alEliminar: (id: number) => void;
 }
 
-function TablaUsuarios({ usuarios, alCambiarEstado }: TablaProps) {
+function TablaUsuarios({ usuarios, alEditar, alCambiarEstado, alEliminar }: TablaProps) {
     return (
         <div className="table-responsive">
-            <table className="table table-bordered">
+            <table className="table table-bordered align-middle">
                 <thead>
                     <tr>
                         <th>RUN</th>
                         <th>Nombre</th>
                         <th>Correo</th>
-                        <th>Tipo</th>
+                        <th>Rol</th>
                         <th>Estado</th>
-                        <th>Acción</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     {usuarios.map(usuario => (
-                        <tr key={usuario.run}>
-                            <td>{usuario.run}</td>
+                        <tr key={usuario.id}>
+                            <td className="text-nowrap">{usuario.run.slice(0, -1) + "-" + usuario.run.slice(-1)}</td>
                             <td>{usuario.nombre} {usuario.apellidos}</td>
                             <td>{usuario.correo}</td>
-                            <td>{usuario.tipo}</td>
-                            <td>{usuario.estado}</td>
+                            <td>{usuario.rol.nombre}</td>
                             <td>
+                                <Etiqueta texto={usuario.activo ? "Activo" : "Inactivo"} color={usuario.activo ? "success" : "secondary"} />
+                            </td>
+                            <td>
+                                <Boton texto="Editar" color="outline-primary" alHacerClick={() => alEditar(usuario)} />
                                 <Boton
-                                    texto={usuario.estado === "Activo" ? "Desactivar" : "Activar"}
+                                    texto={usuario.activo ? "Desactivar" : "Activar"}
                                     color="outline-secondary"
-                                    alHacerClick={() => alCambiarEstado(usuario.run)}
+                                    alHacerClick={() => alCambiarEstado(usuario.id)}
                                 />
+                                <Boton texto="Eliminar" color="outline-danger" alHacerClick={() => alEliminar(usuario.id)} />
                             </td>
                         </tr>
                     ))}

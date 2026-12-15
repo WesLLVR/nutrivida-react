@@ -1,6 +1,6 @@
 import Boton from "../atomos/Boton";
 import Etiqueta from "../atomos/Etiqueta";
-import { colorEstado } from "../../datos/citas";
+import { colorEstado, fechaDeHoy } from "../../datos/citas";
 import { formatearFecha } from "../../datos/servicios";
 import type { Cita } from "../../api/citas";
 
@@ -35,7 +35,7 @@ function TablaCitas({ citas, mostrarPaciente, mostrarNutricionista, alConfirmar,
                 </thead>
                 <tbody>
                     {citas.map(cita => {
-                        const activa = cita.estado !== "CANCELADA";
+                        const activa = cita.estado !== "CANCELADA" && cita.fecha >= fechaDeHoy();
 
                         return (
                             <tr key={cita.id}>
