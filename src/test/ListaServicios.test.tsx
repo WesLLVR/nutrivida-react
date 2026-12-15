@@ -1,26 +1,24 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { test, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { test, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import ListaServicios from "../componentes/organismos/ListaServicios";
-import { listarServicios } from "../datos/servicios";
+import { serviciosPrueba } from "./datosPrueba";
 
-test("muestra una tarjeta por cada servicio de la lista", () => {
-    const servicios = listarServicios();
-
+test("muestra una tarjeta por cada servicio y al agregar entrega el servicio completo", () => {
+    const alAgregar = vi.fn();
     render(
         <MemoryRouter>
-            <ListaServicios servicios={servicios} alAgregar={() => {}} />
+            <ListaServicios servicios={serviciosPrueba} alAgregar={alAgregar} />
         </MemoryRouter>
     );
 
-    expect(screen.getAllByText("Ver detalle").length).toBe(servicios.length);
+    expect(screen.getAllByText("Ver detalle").length).toBe(serviciosPrueba.length);
 
-    for (let i = 0; i < servicios.length; i++) {
-        expect(screen.getByText(servicios[i].nombre)).toBeInTheDocument();
-    }
+    fireEvent.click(screen.getAllByText("Agregar")[0]);
+    expect(alAgregar).toHaveBeenCalledWith(serviciosPrueba[0]);
 });
 
 test("muestra un mensaje cuando la lista está vacía", () => {

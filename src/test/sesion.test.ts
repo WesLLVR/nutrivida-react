@@ -32,3 +32,10 @@ test("rutaInicio lleva a cada rol a su pantalla principal", () => {
     expect(rutaInicio("NUTRICIONISTA")).toBe("/agenda");
     expect(rutaInicio("PACIENTE")).toBe("/");
 });
+
+test("si la sesión guardada está dañada, se borra en vez de romper la página", () => {
+    localStorage.setItem("nutrivida-sesion", "{texto dañado");
+
+    expect(leerSesion()).toBeNull();
+    expect(localStorage.getItem("nutrivida-sesion")).toBeNull();
+});

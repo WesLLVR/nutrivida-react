@@ -27,3 +27,11 @@ test("si no se entrega la acción, el botón no se muestra", () => {
     expect(screen.queryByText("Cancelar")).toBeNull();
     expect(screen.getAllByText("Carolina Fuentes").length).toBe(2);
 });
+
+test("una cita que ya pasó no se puede cancelar ni reprogramar", () => {
+    const antigua: Cita[] = [{ ...citas[1], id: 3, fecha: "2020-01-10" }];
+    render(<TablaCitas citas={antigua} mostrarPaciente={false} mostrarNutricionista={true} alCancelar={vi.fn()} alReprogramar={vi.fn()} />);
+
+    expect(screen.queryByText("Cancelar")).toBeNull();
+    expect(screen.queryByText("Reprogramar")).toBeNull();
+});

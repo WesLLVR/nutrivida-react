@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { test, expect } from "vitest";
-import { agregarItem, calcularTotal, contarItems, guardarReserva, leerReserva } from "../datos/reserva";
+import { agregarItem, calcularTotal, cambiarCantidad, contarItems, guardarReserva, leerReserva } from "../datos/reserva";
 
 test("calcularTotal multiplica precio por cantidad", () => {
     const total = calcularTotal([
@@ -28,4 +28,17 @@ test("la reserva guardada se recupera al recargar la página", () => {
 
     expect(lista.length).toBe(1);
     expect(lista[0].codigo).toBe("PL001");
+});
+
+test("la cantidad de un servicio no puede pasar de 10 ni bajar de 1", () => {
+    const lista = [{ codigo: "CN001", nombre: "Primera consulta", precio: 35000, cantidad: 9 }];
+
+    expect(cambiarCantidad(lista, "CN001", 15)[0].cantidad).toBe(10);
+    expect(cambiarCantidad(lista, "CN001", 0)[0].cantidad).toBe(9);
+});
+
+test("si la reserva guardada está dañada, se parte con una reserva vacía", () => {
+    localStorage.setItem("nutrivida-reserva", "{esto no es json");
+
+    expect(leerReserva()).toEqual([]);
 });

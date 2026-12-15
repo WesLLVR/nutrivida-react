@@ -30,3 +30,14 @@ test("sin sesión el menú muestra Ingresar y no muestra opciones privadas", () 
     expect(screen.queryByText("Mis citas")).toBeNull();
     expect(screen.queryByText("Salir")).toBeNull();
 });
+
+test("un visitante ve la opción Agendar cita dentro del encabezado", () => {
+    const { container } = render(
+        <MemoryRouter>
+            <Navbar cantidadReserva={0} usuario={null} alCerrarSesion={vi.fn()} />
+        </MemoryRouter>
+    );
+
+    expect(container.querySelector("header nav")).not.toBeNull();
+    expect(screen.getByText("Agendar cita")).toHaveAttribute("href", "/mis-citas");
+});

@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { test, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+
+vi.mock("../api/usuarios", () => ({
+    obtenerPerfil: vi.fn(() => Promise.reject(new Error("sin sesión")))
+}));
+
+import { obtenerPerfil } from "../api/usuarios";
 
 import FormularioPago from "../componentes/organismos/FormularioPago";
 
@@ -48,7 +54,7 @@ test("muestra un error si la tarjeta está vencida", () => {
 });
 
 test("el campo cuotas solo aparece con tarjeta de crédito", () => {
-    render(<FormularioPago alPagar={() => {}} />);
+    render(<FormularioPago alPagar={vi.fn()} />);
 
     expect(screen.queryByLabelText("Cuotas")).toBeNull();
 
@@ -73,7 +79,22 @@ test("con datos correctos envía los datos del pago sin el CVV", () => {
         correo: "lucas@correo.cl",
         telefono: "912345678",
         tipoTarjeta: "Crédito",
-        numeroTarjeta: "4111 1111 1111 1111",
+        numeroTarjeta: "4111111111111111",
         cuotas: 3
     });
+});
+
+test("si el paciente ya está registrado, sus datos aparecen escritos", async () => {
+    vi.mocked(obtenerPerfil).mockResolvedValueOnce({
+        id: 3, run: "212345679", nombre: "Matías", apellidos: "Soto", correo: "matias@correo.cl",
+        telefono: "987654321", direccion: "Calle 1", activo: true,
+        comuna: { id: 1, nombre: "Temuco", region: { id: 1, nombre: "Araucanía" } },
+        rol: { id: 3, nombre: "PACIENTE" }
+    });
+    render(<FormularioPago alPagar={vi.fn()} />);
+
+    await waitFor(() => expect(screen.getByLabelText("Nombre completo")).toHaveValue("Matías Soto"));
+    expect(screen.getByLabelText("RUN (sin puntos ni guion)")).toHaveValue("212345679");
+    expect(screen.getByLabelText("Correo")).toHaveValue("matias@correo.cl");
+    expect(screen.getByLabelText("Teléfono (9 dígitos)")).toHaveValue("987654321");
 });
